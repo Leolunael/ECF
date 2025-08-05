@@ -1,0 +1,45 @@
+package org.example.environement.controller;
+
+import org.example.environement.dto.specie.SpecieDtoReceive;
+import org.example.environement.dto.specie.SpecieDtoResponse;
+import org.example.environement.dto.travellogs.TravellogDtoReceive;
+import org.example.environement.dto.travellogs.TravellogDtoResponse;
+import org.example.environement.dto.travellogs.TravellogDtoStat;
+import org.example.environement.service.TravellogsService;
+import org.springframework.beans.propertyeditors.LocaleEditor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDate;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/travel-logs")
+public class TravellogController {
+
+    private final TravellogsService travellogsService;
+
+    public TravellogController(TravellogsService travellogsService) {
+
+        this.travellogsService = travellogsService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<TravellogDtoResponse>> getAllTravellogs (){
+        return ResponseEntity.ok(Collections.singletonList(travellogsService.get(10)));
+    }
+
+    @GetMapping("/stats/{idObservation}")
+    public ResponseEntity<TravellogDtoStat> getStatFromObservation (@PathVariable long id){
+        return ResponseEntity.ok(travellogsService.getStatFromObservation(id));
+    }
+
+    @PostMapping
+    public ResponseEntity<TravellogDtoResponse> createTravellog (@RequestBody TravellogDtoReceive travellogDtoReceive){
+        return ResponseEntity.status(HttpStatus.CREATED).body(travellogsService.create(travellogDtoReceive));
+    }
+}
